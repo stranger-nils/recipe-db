@@ -53,7 +53,7 @@ Receptdatabasen ligger på **Raspberry Pi:n `nils-rpi`** och delas med OpenClaw-
 Skillen använder ett HTTP-API som ligger framför Flask-appen. Den behöver två env-variabler från `.claude/.env` (gitignored):
 
 ```
-RECIPE_API_URL=http://100.127.88.96:5001
+RECIPE_API_URL=http://nils-rpi.tail972fe3.ts.net:5001
 RECIPE_API_TOKEN=<samma som RECIPE_API_TOKEN i recipe-db/.env på Pi:n>
 ```
 

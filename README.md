@@ -72,7 +72,7 @@ templates/                  # Jinja templates (ide.html is the main view)
 static/                     # app.css, app.js, uploads/
 scripts/                    # one-off importers and maintenance
 docs/                       # design notes and the workflow plan
-.claude/skills/             # recipe, edit-recipe, shopping-list — custom Claude skills
+.claude/skills/             # recipe, edit-recipe, grossist-order — custom Claude skills
 ```
 
 The HTTP API lives in `app.py` under `/api/recipe/*` and is documented in [`CLAUDE.md`](CLAUDE.md), along with the working-modes split (Cowork for authoring, Claude Code for work on the Mac).

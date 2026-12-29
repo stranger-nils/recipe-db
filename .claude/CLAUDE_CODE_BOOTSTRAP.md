@@ -8,7 +8,7 @@ Detta är Nils personliga receptdatabas. Du kör i `claude` (Claude Code) på ha
 
 **Databasen ligger på Raspberry Pi:n `nils-rpi`** (sedan 2026-11). Flask-appen körs där i en container och delar databas med OpenClaw-agenten **Iris**.
 
-- API: `http://100.127.88.96:5001` (Tailscale), `http://192.168.1.82:5001` (LAN). Satt som `RECIPE_API_URL` i `.claude/.env`.
+- API: `http://nils-rpi.tail972fe3.ts.net:5001` (Tailscale), `http://192.168.1.82:5001` (LAN). Satt som `RECIPE_API_URL` i `.claude/.env`.
 - DB-fil på Pi:n: `/home/nilslunden/docker/openclaw/data/workspace/recipe-db/data/recipe.db` — rör den aldrig direkt.
 - **Ingen SSH till Pi:n** — och det behövs inte. Läsning och skrivning av recept går bara via HTTP-API:t.
 - Den gamla VPS:en (`minvps`, `/opt/recipe-db`, `https://recipedb.cloud`) är **ur bruk**. Dess databas är frusen vid recept-id 41. Använd den inte.
