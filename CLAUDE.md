@@ -20,13 +20,12 @@ A personal recipe website — a clean, user-friendly gallery of favorite recipes
 - Recipe creation/editing via Claude in chat (`recipe` skill).
 - Version history per recipe — browse past versions and compare changes (diff view, similar to git diff).
 - Shopping list generation within the website: pick N recipes, produce a consolidated list grouped by grocery category. No AI chat involvement — pure web UI.
-- Shopping list generation via Claude in chat (`shopping-list` skill) — sources recipes from the Notion Recept-pipeline database, saves the result as a new entry in the Notion Inköpslistor database, categorized by store layout.
 - Grocery ordering via the browser (`grossist-order` skill) — takes a shopping list and fills a Mathem cart using the in-app browser. Learns an ingredient→product mapping over time (`references/mathem-mapping.json`). Never logs in, never completes a purchase.
 
 **Out of scope:**
 - AI chat / chatbot interface embedded in the website.
 - User authentication (personal site, no multi-user support planned).
-- Shopping list generation written into the SQLite recipe DB. Lists live in Notion (`shopping-list` skill) or are generated on the fly by the website's `/plan` tab.
+- Shopping list generation written into the SQLite recipe DB. Lists are generated on the fly by the website's `/plan` tab. The former Notion-based `shopping-list` skill was removed in 2026-12.
 - Weekly meal planning. The former `veckomeny` skill, plan renderer and publishing scripts were removed in 2026-11; Nils plans his own menus.
 
 ## Working modes — where Claude runs
@@ -37,7 +36,6 @@ This project is worked on across two Claude environments with complementary role
 - Recipe brainstorming and drafting *new* recipes (via the `recipe` skill).
 - Editing/iterating on *existing* recipes (via the `edit-recipe` skill) — writes to the recipe DB on the Pi over the authenticated HTTP API. No Claude Code roundtrip needed. (Unverified since the move: the API is tailnet-only, so if Cowork can't reach it, use Claude Code.)
 - Notion Kanban management for the recipe pipeline.
-- Shopping list generation (via the `shopping-list` skill) — saves to the Notion Inköpslistor database.
 - File/code edits (e.g., Flask feature work, template changes, docs).
 - Creating *new* recipes (via the `recipe` skill) — writes over the HTTP API (`POST /api/recipe`), same as edits. The pending-commit path (a JSON file in `.claude/pending-commits/`, applied later through the same API with `scripts/skill_remote_commit.py`) is the fallback when the API isn't configured/reachable.
 
@@ -58,7 +56,6 @@ Custom skills for this project live in `.claude/skills/`. They are the source of
 |---|---|
 | `recipe` | Brainstorm and save *new* recipes. Writes only via the HTTP API (`POST /api/recipe`); pending-commits are the fallback when the API is unreachable. Follows the house rules shared with Iris (4 portions, numbered steps with temp/time, pro tips + alternatives in `notes`, fixed categorisation: `kitchen` = nationality, `type` = menu section, `tags` from a short fixed list — see `RECIPE_TYPES`/`RECIPE_TAGS` in `app.py`). Slash: `/recipe`. |
 | `edit-recipe` | Iterate on an *existing* recipe via post-cook reflection. Reads/writes via the HTTP API (`RECIPE_API_TOKEN`). Logs a new version with a `change_note`. Slash: `/edit-recipe`. |
-| `shopping-list` | Build a consolidated shopping list from recipes in the Notion Recept-pipeline; save as a categorized entry in the Notion Inköpslistor database. |
 | `grossist-order` | Fill a Mathem cart from a shopping list. Reads search results as text, adds via each product article's own button, and remembers the chosen product URL per ingredient. Stops at a filled cart — Nils checks out himself. Slash: `/grossist-order`. |
 
 **Sync:** Cowork only discovers skills under `~/.claude/skills/`, not project-level. `scripts/sync-skills.sh` mirrors `.claude/skills/` → `~/.claude/skills/` and is run by Claude Code at session start. Always edit skills in this repo, never directly in the global folder — global edits get overwritten on next sync.
@@ -102,7 +99,7 @@ Single-file Flask app (`app.py`) with Jinja2 templates and SQLAlchemy for databa
 
 **Frontend:** Inline CSS in Jinja2 templates, jQuery + Select2 for multi-select ingredient filters, vanilla JS elsewhere. No build step.
 
-**Deployment:** The app runs in a container on the Pi (`nils-rpi`), API at `http://100.127.88.96:5001` (Tailscale) / `http://192.168.1.82:5001` (LAN). This repo is the `recipe-db/` submodule of `stranger-nils/iris-workspace`; the Pi runs whatever commit the submodule points to. Since 2026-11-10 code changes go branch → PR in `stranger-nils/recipe-db` → Nils reviews → merge to `master` → PR in `iris-workspace` bumping the submodule → merge → Iris deploys automatically (docker build/run + healthcheck; on the host: `scripts/pi-deploy.sh` with `docker-compose.rpi.yml`). New recipes need no deploy. Pushing to `master` here deploys nothing until the submodule is bumped; the old VPS workflow (`.github/workflows/deploy.yml`) is manual-only legacy.
+**Deployment:** The app runs in a container on the Pi (`nils-rpi`), API at `http://nils-rpi.tail972fe3.ts.net:5001` (Tailscale) / `http://192.168.1.82:5001` (LAN). This repo is the `recipe-db/` submodule of `stranger-nils/iris-workspace`; the Pi runs whatever commit the submodule points to. Since 2026-11-10 code changes go branch → PR in `stranger-nils/recipe-db` → Nils reviews → merge to `master` → PR in `iris-workspace` bumping the submodule → merge → Iris deploys automatically (docker build/run + healthcheck; on the host: `scripts/pi-deploy.sh` with `docker-compose.rpi.yml`). New recipes need no deploy. Pushing to `master` here deploys nothing until the submodule is bumped; the old VPS workflow (`.github/workflows/deploy.yml`) is manual-only legacy.
 
 ## Recipe HTTP API
 
@@ -125,4 +122,4 @@ Server-side logic lives in `apply_recipe_edit()` (edits) and `create_recipe()` (
 | `DATABASE_URL` | SQLite connection string; defaults to `sqlite:///recipe.db`. |
 | `FLASK_SECRET_KEY` | Session encryption. |
 | `RECIPE_API_TOKEN` | Bearer token for `/api/recipe/*`. Set on the Pi in `recipe-db/.env`. If empty/unset the API returns 503. The client-side copy lives in `.claude/.env` (gitignored, never print it) — see `.claude/.env.example`. |
-| `RECIPE_API_URL` | Client-side only (`.claude/.env`): `http://100.127.88.96:5001` (Pi over Tailscale). |
+| `RECIPE_API_URL` | Client-side only (`.claude/.env`): `http://nils-rpi.tail972fe3.ts.net:5001` (Pi over Tailscale). |

@@ -39,7 +39,7 @@ Alla recept, ingredienser och instruktioner ska vara på **svenska**.
 
 Receptdatabasen ligger på **Raspberry Pi:n `nils-rpi`**. Flask-appen körs där i en container, och samma databas används av OpenClaw-agenten **Iris** — det du sparar här syns för henne och tvärtom.
 
-- API: `http://100.127.88.96:5001` (Tailscale) — på hemma-LAN även `http://192.168.1.82:5001`.
+- API: `http://nils-rpi.tail972fe3.ts.net:5001` (Tailscale) — på hemma-LAN även `http://192.168.1.82:5001`.
 - **Skriv aldrig direkt till SQLite** — inte till Pi:ns fil, inte till någon lokal `recipe.db`. Allt går via API:t.
 - Ingen SSH till Pi:n behövs eller finns.
 - `https://recipedb.cloud` är den **gamla VPS:en**, frusen vid recept-id 41. Använd den aldrig.
@@ -60,7 +60,7 @@ Säg tydligt vid push vilken väg som användes ("sparad i receptdatabasen på P
 ## Konfiguration — `.claude/.env`
 
 ```
-RECIPE_API_URL=http://100.127.88.96:5001
+RECIPE_API_URL=http://nils-rpi.tail972fe3.ts.net:5001
 RECIPE_API_TOKEN=<samma som RECIPE_API_TOKEN i recipe-db/.env på Pi:n>
 ```
 
